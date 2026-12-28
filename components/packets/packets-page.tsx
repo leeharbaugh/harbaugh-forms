@@ -23,6 +23,7 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { AppCheckbox } from "@/components/ui/app-checkbox";
+import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { ConfirmDeleteDialog } from "@/components/ui/confirm-delete-dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -81,6 +82,7 @@ const GENERATED_PACKET_LIST_SELECT = `
   ),
   packet_forms(
     id,
+    document_name,
     status
   )
 `;
@@ -99,6 +101,8 @@ function PacketsPageContent() {
   const [showDeleted, setShowDeleted] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
   const [isDeleting, setIsDeleting] = useState(false);
+  const [legacyPacket, setLegacyPacket] = useState<PacketListItem | null>(null);
+  const [selectedForms, setSelectedForms] = useState<number[]>([]);
   const [isRestoring, setIsRestoring] = useState(false);
   const [restoringPacketId, setRestoringPacketId] = useState<number | null>(
     null,
@@ -221,7 +225,8 @@ function PacketsPageContent() {
     await loadPackets();
   };
 
-  const handleRestore = async (packetId: number) => {
+  const handleRestore = async (packetId: number, formIds: number[] | null = null) => {
+    if (isRestoring) return;
     setIsRestoring(true);
     setRestoringPacketId(packetId);
     setListError(null);
@@ -229,7 +234,8 @@ function PacketsPageContent() {
     const supabase = createClient();
 
     try {
-      await restorePacket(supabase, packetId);
+      await restorePacket(supabase, packetId, formIds);
+      setLegacyPacket(null);
       await loadPackets();
     } catch (restoreError) {
       setListError(
@@ -245,6 +251,45 @@ function PacketsPageContent() {
 
   return (
     <div className="flex w-full max-w-6xl flex-col gap-6">
+      <ConfirmDialog
+        open={legacyPacket !== null}
+        title={`Restore ${legacyPacket?.label ?? "packet"}`}
+        confirmLabel={selectedForms.length ? `Restore packet and ${selectedForms.length} selected` : "Restore packet only"}
+        initialFocus="cancel"
+        isConfirming={isRestoring}
+        confirmingLabel="Restoring…"
+        onCancel={() => {
+          setLegacyPacket(null);
+          setListError(null);
+        }}
+        onConfirm={() => {
+          if (legacyPacket) void handleRestore(legacyPacket.id, selectedForms);
+        }}
+      >
+        <p className="mb-3 text-sm text-muted-foreground">
+          This packet was deleted before we started recording which forms were
+          active. Select the forms to bring back. Unchecked forms stay deleted.
+          Any active forms will stay active.
+        </p>
+        <div className="max-h-[40vh] space-y-3 overflow-y-auto">
+          {legacyPacket?.packet_forms?.filter((form) => form.status === "DELETED").map((form) => (
+            <div key={form.id} className="flex items-center gap-2">
+              <AppCheckbox
+                id={`restore-form-${form.id}`}
+                checked={selectedForms.includes(form.id)}
+                disabled={isRestoring}
+                onCheckedChange={(checked) => setSelectedForms((ids) =>
+                  checked ? [...ids, form.id] : ids.filter((id) => id !== form.id)
+                )}
+              />
+              <Label htmlFor={`restore-form-${form.id}`}>
+                {form.document_name || "Document"} (#{form.id})
+              </Label>
+            </div>
+          ))}
+        </div>
+        {listError && <p role="alert" className="text-sm text-destructive">{listError}</p>}
+      </ConfirmDialog>
       <ConfirmDeleteDialog
         open={deleteDialogOpen}
         objectType="generated packet"
@@ -405,10 +450,17 @@ function PacketsPageContent() {
                         {deleted ? (
                           <Button
                             size="sm"
-                            onClick={() => void handleRestore(packet.id)}
-                            disabled={
-                              isRestoring && restoringPacketId === packet.id
-                            }
+                            onClick={() => {
+                              if (packet.deleted_packet_form_ids == null &&
+                                  packet.packet_forms?.some((form) => form.status === "DELETED")) {
+                                setListError(null);
+                                setSelectedForms([]);
+                                setLegacyPacket(packet);
+                              } else {
+                                void handleRestore(packet.id);
+                              }
+                            }}
+                            disabled={isRestoring}
                           >
                             {isRestoring && restoringPacketId === packet.id
                               ? "Restoring..."

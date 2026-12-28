@@ -88,9 +88,10 @@ export type PacketForm = {
 };
 
 export type PacketListItem = Packet & {
+  deleted_packet_form_ids?: number[] | null;
   collections?: Pick<Collection, "id" | "collection_name" | "collection_type"> | null;
   representation_agreements?: BuyerRepAgreementListItem | null;
-  packet_forms?: Pick<PacketForm, "id" | "status">[];
+  packet_forms?: (Pick<PacketForm, "id" | "status"> & { document_name?: string })[];
 };
 
 export type PacketDetail = Packet & {
@@ -156,78 +157,24 @@ export async function deletePacket(
   supabase: SupabaseClient,
   packetId: number,
 ): Promise<void> {
-  const { data, error: fetchError } = await supabase
-    .from("packets")
-    .select("id, status")
-    .eq("id", packetId)
-    .single();
-
-  if (fetchError || !data) {
-    throw new Error("Packet not found.");
-  }
-
-  if (data.status === "DELETED") {
-    throw new Error("Packet is already deleted.");
-  }
-
-  const { error: formsError } = await supabase
-    .from("packet_forms")
-    .update({ status: "DELETED" })
-    .eq("packet_id", packetId)
-    .eq("status", "ACTIVE");
-
-  if (formsError) {
-    throw new Error(formsError.message);
-  }
-
-  const { error: packetError } = await supabase
-    .from("packets")
-    .update({ status: "DELETED" })
-    .eq("id", packetId)
-    .eq("status", "ACTIVE");
-
-  if (packetError) {
-    throw new Error(packetError.message);
-  }
+  const { error } = await supabase.rpc("set_packet_deleted", {
+    p_packet_id: packetId,
+    p_deleted: true,
+  });
+  if (error) throw new Error(error.message);
 }
 
 export async function restorePacket(
   supabase: SupabaseClient,
   packetId: number,
+  legacyFormIds: number[] | null = null,
 ): Promise<void> {
-  const { data, error: fetchError } = await supabase
-    .from("packets")
-    .select("id, status")
-    .eq("id", packetId)
-    .single();
-
-  if (fetchError || !data) {
-    throw new Error("Packet not found.");
-  }
-
-  if (data.status !== "DELETED") {
-    throw new Error("Only deleted packets can be restored.");
-  }
-
-  const { error: packetError } = await supabase
-    .from("packets")
-    .update({ status: "ACTIVE" })
-    .eq("id", packetId)
-    .eq("status", "DELETED");
-
-  if (packetError) {
-    throw new Error(packetError.message);
-  }
-
-  const { error: formsError } = await supabase
-    .from("packet_forms")
-    .update({ status: "ACTIVE" })
-    .eq("packet_id", packetId)
-    .eq("status", "DELETED");
-
-  if (formsError) {
-    throw new Error(formsError.message);
-  }
+  const { error } = await supabase.rpc("set_packet_deleted", {
+    p_packet_id: packetId,
+    p_deleted: false,
+    p_legacy_form_ids: legacyFormIds,
+  });
+  if (error) throw new Error(error.message);
 }
 
 export function formatDocumentState(state: DocumentState): string {
