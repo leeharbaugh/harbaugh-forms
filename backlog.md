@@ -1,26 +1,64 @@
-# Harbaugh Forms — Post–Native Signing Launch Improvements
+# Harbaugh Forms — Development backlog
 
-**Status:** Active post-launch backlog. Native Signing went live in production on 2026-10-28.
+Updated December 28, 2026. This is the working list for planning. Item numbers stay fixed when priorities change. Check current behavior before starting any item.
 
-**Purpose:** Capture enhancements and fixes deferred during the Native Signing production rollout.
+## Current priorities
 
-The credential rotation and security-incident cleanup from October 26 are complete and recorded historically in `project_status.md` and `decisions.md`; they are not part of this backlog.
+| Priority | Item | Work |
+| --- | --- | --- |
+| 1 | 11 | Dated contact memos and transaction milestones |
+| 2 | 5 | Closed and abandoned Packet statuses |
+| 3 | 12 | Automatic copies after signing |
+| 4 | 6 | Find and restore inactive Packets |
+| 5 | 4 and 8 | Save buttons at both ends of edit screens and automatic scrolling to Edit Form |
 
-**Current priorities**
-- **Completed:**
-  1. Remove the development test title from Create Signing (live in production since 2026-10-29).
-  2. Correct multi-agent identity resolution (live in production since 2026-10-30; Susan's packet #13 agent fields corrected). The separate personalized-footer problem in shared PDF templates is tracked as item 10.
-  3. Help & Getting Started (live in production since 2026-11-01 on `dpl_71GDkxSnQfgfNZK1w2TsoHSXsyYs`).
-  7. Zero-mapping Form publishing (live since 2026-10-31; verified in production on #2 and #4).
-  10. Remove personalized footers from shared PDF templates (completed 2026-10-31; all 33 affected templates and Susan's 5 Draft copies are footer-free).
-- **Remaining, in priority order:**
-  4. Save buttons at both ends of edit screens.
-  5. Additional Packet transaction statuses.
-  6. View and restore hidden or inactive Packets.
-  8. Scroll to the Edit Form panel.
-- **Deferred:** 9. Warn users when required agent identity information is incomplete.
+## Other open work
 
-Items were renumbered on 2026-10-29 when item 2 was inserted. Help & Getting Started was item 2, and items 4–8 were 3–7.
+Items 13–18 cover address updates, conditional requirements, spouse links, PDF annotations, broker delivery and repository synchronization. Their relative order is undecided.
+
+**Deferred** — Item 9, warnings for incomplete agent profiles.
+
+## Completed work
+
+Native Signing went live on October 28, 2026. The October 26 credential rotation and incident cleanup are complete. PR #89 corrected Agent Profile identity for “Include me as a signer” and was verified in production November 11.
+
+- Item 1 — Remove the development test title from Create Signing (live in production since 2026-10-29).
+- Item 2 — Correct multi-agent identity resolution (live in production since 2026-10-30; Susan's packet #13 agent fields corrected). The separate personalized-footer problem in shared PDF templates is tracked as item 10.
+- Item 3 — Help & Getting Started (live in production since 2026-11-01 on `dpl_71GDkxSnQfgfNZK1w2TsoHSXsyYs`).
+- Item 7 — Zero-mapping Form publishing (live since 2026-10-31; verified in production on #2 and #4).
+- Item 10 — Remove personalized footers from shared PDF templates (completed 2026-10-31; all 33 affected templates and Susan's 5 Draft copies are footer-free).
+
+## 11. Dated contact memos and milestones
+
+Give each Contact a chronological history of conversations, follow-ups and transaction events. Let users record when an event happened separately from when they entered the memo. Examples include an offer submitted, a contract executed and a closing. Keep general notes usable without a Packet. Decide how to link transaction notes to a Packet and who may read or edit them.
+
+## 12. Automatic copies after signing
+
+Let the sender review and confirm additional recipients before sending a Signing. Deliver completed documents once all required participants have signed. Copy recipients have no signing role. Prevent duplicate deliveries on retries and record delivery outcomes. Decide which documents and audit evidence to include. Item 17 covers manual delivery.
+
+## 13. Address propagation
+
+Trace how edits to Contact and Property addresses affect existing Packets and draft forms. Define which values refresh automatically and how to preserve manual overrides. Keep mailing-only addresses such as PO boxes out of Properties. Preserve signed documents.
+
+## 14. Conditional required fields
+
+Identify when a field should become required or optional as related answers change. Keep the visible Required indicator and validation consistent. Test both directions when a controlling answer changes.
+
+## 15. Spouse links
+
+Link two separate Contact records and show the relationship from either record. Preserve independent addresses and contact details. Prevent duplicate links and self-links. Allow removal of the relationship without deleting either person.
+
+## 16. PDF annotations and corrections
+
+Import an outside document into a Packet, strike through incorrect text, add a one-off correction without requiring a reusable field mapping and place initials for each affected party. Preserve the original and review the corrected version before sending.
+
+## 17. Manual broker and compliance delivery
+
+Allow an agent to select completed documents and confirm recipients and attachments before emailing them to a broker or compliance contact. Track delivery, prevent accidental duplicates and retain an audit record. Review shared delivery logic with item 12.
+
+## 18. Repository synchronization
+
+Compare development checkouts with the remote branch, identify outstanding local work and document how to bring each machine up to date safely. Preserve local changes. The smaller development form library is intentional and outside this task.
 
 ## 1. Remove the development test title from Create Signing (COMPLETED)
 
