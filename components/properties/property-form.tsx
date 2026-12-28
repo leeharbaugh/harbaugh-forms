@@ -94,6 +94,7 @@ export function PropertyForm({
 
   const handleSubmit = (event: React.FormEvent) => {
     event.preventDefault();
+    if (isSubmitting) return;
     if (readOnly || !onSubmit) return;
     const validationError = validatePropertyInput(value);
     if (validationError) return;
@@ -103,6 +104,33 @@ export function PropertyForm({
   const validationError = readOnly ? null : validatePropertyInput(value);
   const FormWrapper = showActions ? "form" : "div";
 
+  const actions = (
+    showActions && onCancel && (
+      <FormActions>
+        <Button
+          type="button"
+          variant="outline"
+          onClick={onCancel}
+          disabled={isSubmitting}
+        >
+          {readOnly ? "Close" : "Cancel"}
+        </Button>
+        {!readOnly && onSubmit && (
+          <Button
+            type="submit"
+            disabled={isSubmitting || !!validationError}
+          >
+            {isSubmitting
+              ? "Saving…"
+              : mode === "create"
+                ? "Add property"
+                : "Save changes"}
+          </Button>
+        )}
+      </FormActions>
+    )
+  );
+
   return (
     <FormWrapper
       {...(showActions
@@ -110,6 +138,7 @@ export function PropertyForm({
         : { role: "group", "aria-label": "Property details" })}
       className="space-y-6"
     >
+      {!readOnly && actions}
       {!readOnly && (
         <p className="text-xs text-muted-foreground">
           Required fields are marked with *
@@ -690,30 +719,7 @@ export function PropertyForm({
         <p className="pt-2 text-sm text-destructive">{error ?? validationError}</p>
       )}
 
-      {showActions && onCancel && (
-        <FormActions>
-          <Button
-            type="button"
-            variant="outline"
-            onClick={onCancel}
-            disabled={isSubmitting}
-          >
-            {readOnly ? "Close" : "Cancel"}
-          </Button>
-          {!readOnly && onSubmit && (
-            <Button
-              type="submit"
-              disabled={isSubmitting || !!validationError}
-            >
-              {isSubmitting
-                ? "Saving…"
-                : mode === "create"
-                  ? "Add property"
-                  : "Save changes"}
-            </Button>
-          )}
-        </FormActions>
-      )}
+      {actions}
     </FormWrapper>
   );
 }

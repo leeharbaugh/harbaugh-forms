@@ -160,7 +160,7 @@ export function PacketEditForm({ packetId }: PacketEditFormProps) {
   });
 
   const handleSave = async () => {
-    if (!packet) {
+    if (isSaving || !packet) {
       return;
     }
 
@@ -226,6 +226,22 @@ export function PacketEditForm({ packetId }: PacketEditFormProps) {
     );
   }
 
+  const actions = (
+    <div className="flex flex-wrap gap-2">
+      <Button type="button" onClick={() => void handleSave()} disabled={isSaving}>
+        {isSaving ? "Saving…" : "Save packet"}
+      </Button>
+      <Button
+        type="button"
+        variant="outline"
+        disabled={isSaving}
+        onClick={() => router.push(`/packets/${packetId}`)}
+      >
+        Cancel
+      </Button>
+    </div>
+  );
+
   return (
     <div className="flex w-full max-w-6xl flex-col gap-6">
       <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
@@ -235,11 +251,7 @@ export function PacketEditForm({ packetId }: PacketEditFormProps) {
             Update packet details, contacts, and forms.
           </p>
         </div>
-        <div className="flex flex-wrap gap-2">
-          <Button variant="outline" asChild>
-            <Link href={`/packets/${packetId}`}>Cancel</Link>
-          </Button>
-        </div>
+        {actions}
       </div>
 
       <Card>
@@ -404,14 +416,7 @@ export function PacketEditForm({ packetId }: PacketEditFormProps) {
 
       {saveError && <p className="text-sm text-destructive">{saveError}</p>}
 
-      <div className="flex flex-wrap gap-2">
-        <Button type="button" onClick={() => void handleSave()} disabled={isSaving}>
-          {isSaving ? "Saving…" : "Save packet"}
-        </Button>
-        <Button type="button" variant="outline" asChild>
-          <Link href={`/packets/${packetId}`}>Cancel</Link>
-        </Button>
-      </div>
+      {actions}
     </div>
   );
 }

@@ -42,6 +42,8 @@ export function SettingsPage() {
   const [agentProfileInactive, setAgentProfileInactive] = useState(false);
   const [agentValue, setAgentValue] = useState(emptyAgentProfileInput());
   const [brokerageValue, setBrokerageValue] = useState(emptyBrokerageProfileInput());
+  const [savedAgent, setSavedAgent] = useState(emptyAgentProfileInput());
+  const [savedBrokerage, setSavedBrokerage] = useState(emptyBrokerageProfileInput());
   const [isLoading, setIsLoading] = useState(true);
   const [isSavingAgent, setIsSavingAgent] = useState(false);
   const [isSavingBrokerage, setIsSavingBrokerage] = useState(false);
@@ -57,6 +59,7 @@ export function SettingsPage() {
   const applyBrokerageSettings = useCallback((settings: BrokerageSettings) => {
     setSettingsId(settings.id);
     setBrokerageValue(brokerageSettingsToBrokerageInput(settings));
+    setSavedBrokerage(brokerageSettingsToBrokerageInput(settings));
   }, []);
 
   const loadSettings = useCallback(async () => {
@@ -82,6 +85,7 @@ export function SettingsPage() {
 
       const agentProfile = await loadCurrentUserAgentProfile(supabase);
       setAgentValue(userAgentSettingsToAgentInput(agentProfile));
+      setSavedAgent(userAgentSettingsToAgentInput(agentProfile));
       setAgentProfileInactive(
         agentProfile != null && agentProfile.status !== "ACTIVE",
       );
@@ -105,6 +109,7 @@ export function SettingsPage() {
       if (!activeOrganizationId) {
         setSettingsId(null);
         setBrokerageValue(emptyBrokerageProfileInput());
+        setSavedBrokerage(emptyBrokerageProfileInput());
         setBrokerageNotice(
           "Your account needs an active primary organization before brokerage settings are available.",
         );
@@ -121,6 +126,7 @@ export function SettingsPage() {
       } else {
         setSettingsId(null);
         setBrokerageValue(emptyBrokerageProfileInput());
+        setSavedBrokerage(emptyBrokerageProfileInput());
       }
     } catch (error) {
       setLoadError(
@@ -151,6 +157,7 @@ export function SettingsPage() {
     try {
       const saved = await saveCurrentUserAgentProfile(createClient(), normalized);
       setAgentValue(userAgentSettingsToAgentInput(saved));
+      setSavedAgent(userAgentSettingsToAgentInput(saved));
       setSaveSuccess("Your agent profile was saved.");
     } catch (error) {
       setAgentError(
@@ -309,6 +316,11 @@ export function SettingsPage() {
                 <AgentProfileForm
                   value={agentValue}
                   onChange={setAgentValue}
+                  onCancel={() => {
+                    setAgentValue(savedAgent);
+                    setAgentError(null);
+                    setSaveSuccess(null);
+                  }}
                   onSubmit={() => void handleSaveAgent()}
                   isSubmitting={isSavingAgent}
                   error={agentError}
@@ -335,6 +347,11 @@ export function SettingsPage() {
                 <BrokerageProfileForm
                   value={brokerageValue}
                   onChange={setBrokerageValue}
+                  onCancel={() => {
+                    setBrokerageValue(savedBrokerage);
+                    setBrokerageError(null);
+                    setSaveSuccess(null);
+                  }}
                   onSubmit={() => void handleSaveBrokerage()}
                   isSubmitting={isSavingBrokerage}
                   error={brokerageError}

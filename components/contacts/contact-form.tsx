@@ -93,6 +93,7 @@ export function ContactForm({
 
   const handleSubmit = (event: React.FormEvent) => {
     event.preventDefault();
+    if (isSubmitting) return;
     if (readOnly || !onSubmit) return;
     const validationError = validateContactInput(value);
     if (validationError) return;
@@ -103,11 +104,36 @@ export function ContactForm({
   const isIndividual = value.contact_type === "INDIVIDUAL";
   const FormWrapper = showActions ? "form" : "div";
 
+  const actions = (
+    showActions && !readOnly && (
+      <FormActions>
+        {onCancel && (
+          <Button
+            type="button"
+            variant="outline"
+            onClick={onCancel}
+            disabled={isSubmitting}
+          >
+            Cancel
+          </Button>
+        )}
+        <Button type="submit" disabled={isSubmitting || !!validationError}>
+          {isSubmitting
+            ? "Saving…"
+            : mode === "create"
+              ? "Add Contact"
+              : "Save changes"}
+        </Button>
+      </FormActions>
+    )
+  );
+
   return (
     <FormWrapper
       {...(showActions ? { onSubmit: handleSubmit } : {})}
       className="space-y-6"
     >
+      {!readOnly && actions}
       {!readOnly && (
         <p className="text-xs text-muted-foreground">
           Required fields are marked with *
@@ -585,27 +611,7 @@ export function ContactForm({
         <p className="text-sm text-destructive">{error ?? validationError}</p>
       )}
 
-      {showActions && !readOnly && (
-        <FormActions>
-          {onCancel && (
-            <Button
-              type="button"
-              variant="outline"
-              onClick={onCancel}
-              disabled={isSubmitting}
-            >
-              Cancel
-            </Button>
-          )}
-          <Button type="submit" disabled={isSubmitting || !!validationError}>
-            {isSubmitting
-              ? "Saving…"
-              : mode === "create"
-                ? "Add Contact"
-                : "Save changes"}
-          </Button>
-        </FormActions>
-      )}
+      {actions}
     </FormWrapper>
   );
 }

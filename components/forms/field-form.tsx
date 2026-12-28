@@ -86,6 +86,7 @@ export function FieldForm({
 
   const handleSubmit = (event: React.FormEvent) => {
     event.preventDefault();
+    if (isSubmitting) return;
     if (readOnly) return;
     if (validateFieldAdminInput(value)) return;
     onSubmit();
@@ -94,8 +95,31 @@ export function FieldForm({
   const validationError = readOnly ? null : validateFieldAdminInput(value);
   const showDefaultChecked = isBooleanField(value);
 
+  const actions = (
+    <FormActions>
+      <Button
+        type="button"
+        variant="outline"
+        onClick={onCancel}
+        disabled={isSubmitting}
+      >
+        {readOnly ? "Close" : "Cancel"}
+      </Button>
+      {!readOnly && (
+        <Button type="submit" disabled={isSubmitting || !!validationError}>
+          {isSubmitting
+            ? "Saving…"
+            : mode === "create"
+              ? "Add field"
+              : "Save changes"}
+        </Button>
+      )}
+    </FormActions>
+  );
+
   return (
     <form onSubmit={handleSubmit} className="space-y-6">
+      {!readOnly && actions}
       <p className="text-sm text-muted-foreground">
         Fields represent reusable business concepts and may be used on multiple
         forms. Prefer generic field keys (for example{" "}
@@ -303,25 +327,7 @@ export function FieldForm({
         <p className="text-sm text-destructive">{error ?? validationError}</p>
       )}
 
-      <FormActions>
-        <Button
-          type="button"
-          variant="outline"
-          onClick={onCancel}
-          disabled={isSubmitting}
-        >
-          {readOnly ? "Close" : "Cancel"}
-        </Button>
-        {!readOnly && (
-          <Button type="submit" disabled={isSubmitting || !!validationError}>
-            {isSubmitting
-              ? "Saving…"
-              : mode === "create"
-                ? "Add field"
-                : "Save changes"}
-          </Button>
-        )}
-      </FormActions>
+      {actions}
     </form>
   );
 }
