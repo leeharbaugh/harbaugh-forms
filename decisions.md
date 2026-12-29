@@ -1,5 +1,11 @@
 # Harbaugh Forms — Architectural Decisions
 
+## December 29, 2026 — Private contact memos
+
+Lee chose one shared entry for all selected Contacts, with an optional Packet. The author alone can read or edit it in the app, including when an administrator can view the linked records. Apply account access and author checks to both the memo and its associations. Let the database assign the author. Memos stay out of Contact Notes, form fields, signing packages and email.
+
+The event date is a local calendar date independent of the database timestamps. The Follow-up needed checkbox controls a private list. Clearing it keeps the history. No deadline or notification is required. Use fixed categories initially, save links with the memo in a single transaction and reject stale edits. Deleting a memo hides it across its linked records without deleting those records.
+
 ## December 29, 2026 — Packet restoration rollout
 
 Production recorded `packet_restore_snapshot` as `20261229212320`. Its repository and development version is `20261228171528`. These identify the same schema change. Account for this timestamp difference before using version-based migration tooling. Do not replay the migration in production. The new client depends on the database function. Refresh stale sessions after release because earlier clients still use the old restore logic.

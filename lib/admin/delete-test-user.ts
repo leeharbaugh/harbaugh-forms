@@ -168,6 +168,13 @@ export async function buildTestUserDeletionSummary(
   );
   pushBucket(
     buckets,
+    "contact_memos",
+    "Private contact memos",
+    "safe_to_delete",
+    await countEq(admin, "contact_memos", "author_id", userId),
+  );
+  pushBucket(
+    buckets,
     "contacts",
     "Contacts",
     "safe_to_delete",
@@ -647,6 +654,13 @@ export async function permanentlyDeleteTestUser(options: {
       dependencyLabel: "Private application data",
       stage: "application_cleanup",
     };
+    const { error: memoError, count: memoCount } = await admin
+      .from("contact_memos")
+      .delete({ count: "exact" })
+      .eq("author_id", userId);
+    if (memoError) throw memoError;
+    steps.push({ step: "contact_memos", status: "deleted", count: memoCount ?? 0 });
+
     const packetIds = (await selectIdsEq(
       admin,
       "packets",

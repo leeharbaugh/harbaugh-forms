@@ -6,7 +6,7 @@ Updated December 29, 2026. This is the working list for planning. Item numbers s
 
 | Priority | Item | Work |
 | --- | --- | --- |
-| 1 | 11 | Dated contact memos and transaction milestones |
+| 1 | 11 | Private contact memos and follow-ups (in development) |
 | 2 | 5 | Closed and abandoned Packet statuses |
 | 3 | 12 | Automatic copies after signing |
 
@@ -30,7 +30,7 @@ Native Signing went live on October 28, 2026. The October 26 credential rotation
 
 ## 11. Dated contact memos and milestones
 
-Give each Contact a chronological history of conversations, follow-ups and transaction events. Let users record when an event happened separately from when they entered the memo. Examples include an offer submitted, a contract executed and a closing. Keep general notes usable without a Packet. Decide how to link transaction notes to a Packet and who may read or edit them.
+Give each Contact a chronological history of conversations, follow-ups and transaction events. Let users record when an event happened separately from when they entered the memo. Examples include an offer submitted, a contract executed and a closing. Keep general notes usable without a Packet. Use one author-only memo for one or more Contacts and an optional Packet. A Follow-up needed checkbox adds it to the author's list until cleared. No deadline or notification. Implemented on the feature branch, awaiting authenticated Preview testing and release.
 
 ## 12. Automatic copies after signing
 

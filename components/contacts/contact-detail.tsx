@@ -1,5 +1,7 @@
 "use client";
 
+import { MemoHistory } from "@/components/contacts/memo-history";
+
 import { ContactForm } from "@/components/contacts/contact-form";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -284,6 +286,10 @@ export function ContactDetail({ contactId }: ContactDetailProps) {
       </div>
 
       {listError && <p className="text-sm text-destructive">{listError}</p>}
+
+      <div hidden={formMode === "edit"}>
+        <MemoHistory key={contactId} scope={{ kind: "contact", id: contactId }} />
+      </div>
 
       {formMode === "edit" ? (
         <Card>

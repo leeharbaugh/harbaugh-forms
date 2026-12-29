@@ -269,10 +269,15 @@ export function ContactsPage() {
       />
       <ListPageHeader
         title="Contacts"
-        description="Manage active contacts for Harbaugh Forms."
+        description="View a contact to see private memos or add a new one."
         action={
           formMode === "hidden" ? (
-            <Button onClick={openCreateForm}>Add contact</Button>
+            <div className="flex flex-wrap gap-2">
+              <Button variant="outline" asChild>
+                <Link href="/contacts/follow-ups">Follow-ups</Link>
+              </Button>
+              <Button onClick={openCreateForm}>Add contact</Button>
+            </div>
           ) : undefined
         }
       />
