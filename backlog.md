@@ -1,6 +1,6 @@
 # Harbaugh Forms — Development backlog
 
-Updated December 28, 2026. This is the working list for planning. Item numbers stay fixed when priorities change. Check current behavior before starting any item.
+Updated December 29, 2026. This is the working list for planning. Item numbers stay fixed when priorities change. Check current behavior before starting any item.
 
 ## Current priorities
 
@@ -9,10 +9,6 @@ Updated December 28, 2026. This is the working list for planning. Item numbers s
 | 1 | 11 | Dated contact memos and transaction milestones |
 | 2 | 5 | Closed and abandoned Packet statuses |
 | 3 | 12 | Automatic copies after signing |
-| 4 | 6 | Find and restore inactive Packets |
-| 5 | 4 and 8 | Save buttons at both ends of edit screens and automatic scrolling to Edit Form |
-
-Priorities 4 and 5 are implemented on the feature branch and awaiting preview validation and release. They remain open until production verification.
 
 ## Other open work
 
@@ -21,6 +17,8 @@ Items 13–18 cover address updates, conditional requirements, spouse links, PDF
 **Deferred** — Item 9, warnings for incomplete agent profiles.
 
 ## Completed work
+
+PR #91 went live December 29, 2026. Items 4, 6 and 8 cover paired Save and Cancel controls, selective Packet restoration and scrolling to Edit Form.
 
 Native Signing went live on October 28, 2026. The October 26 credential rotation and incident cleanup are complete. PR #89 corrected Agent Profile identity for “Include me as a signer” and was verified in production November 11.
 
@@ -174,7 +172,7 @@ The current navigation order already follows this sequence (Contacts, Properties
 - Help can be reopened at any time; nothing in it is dismissed permanently.
 - No change to existing workflows, data, permissions or Native Signing behavior; participant `/sign` pages are unchanged.
 
-## 4. Save and Cancel at both ends of edit screens
+## 4. Save and Cancel at both ends of edit screens (COMPLETED)
 
 **Type:** Usability enhancement
 
@@ -199,7 +197,7 @@ Add transaction lifecycle statuses to distinguish completed deals from transacti
 - Preserve existing Packet data, generated documents, and history when the status changes.
 - Decide how these statuses appear in filters, lists, and Packet detail screens before implementation.
 
-## 6. View and restore deleted Packets
+## 6. View and restore deleted Packets (COMPLETED)
 
 Use **Show deleted** and **Restore**. Restore only previously active forms. For older deletions without a saved form list, review the choices explicitly. Packets have no separate inactive state.
 
@@ -245,7 +243,7 @@ Earlier history follows.
 - Correct the checkbox wording to **“Publish anyway with no field mappings.”**
 - Preserve all existing validation and authorization requirements unrelated to the mapping count.
 
-## 8. Scroll to the Edit Form panel when editing a Form
+## 8. Scroll to the Edit Form panel when editing a Form (COMPLETED)
 
 **Type:** Bug fix — Forms navigation / usability
 

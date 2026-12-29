@@ -1,5 +1,9 @@
 # Harbaugh Forms — Architectural Decisions
 
+## December 29, 2026 — Packet restoration rollout
+
+Production recorded `packet_restore_snapshot` as `20261229212320`. Its repository and development version is `20261228171528`. These identify the same schema change. Account for this timestamp difference before using version-based migration tooling. Do not replay the migration in production. The new client depends on the database function. Refresh stale sessions after release because earlier clients still use the old restore logic.
+
 ## December 28, 2026 — Restore the membership of a deleted Packet
 
 Use one security-invoker database operation for delete and restore with existing row-level policies, a parent lock and checked row counts. Record the active Packet Form IDs at deletion. An empty snapshot is intentional. A missing snapshot means membership is unknown. For older Packets with deleted forms, require explicit review with no forms selected by default. Validate each selection against that Packet and roll back the entire operation on mismatches. Leave inactive forms, document content and signing records alone.
