@@ -1,5 +1,15 @@
 # Harbaugh Forms — Project Status
 
+## December 29, 2026 — Private contact memos (development, item 11)
+
+Lee confirmed the Packet and editor release looks good in production. Work on contact memos is on a separate branch. Production has not received the memo migration.
+
+Contacts → View opens the dated memo history. One entry may appear on several Contacts and one optional Packet. Select **Private memos for this packet** on Packet details to view or add entries. Contacts → Follow-ups shows the author's flagged entries, one per memo. Clearing the flag keeps the history. Existing Contact Notes are unchanged.
+
+Development migration `20261229223347_private_contact_memos.sql` applied. The rollback script in `supabase/tests/private_contact_memos.sql` verified that another administrator with access to the same Contact and Packet could neither read nor edit the memo or its associations. It also checked atomic saves, stale updates, follow-up flags and soft deletion. No fixture memos or links remain. The development security advisor returned no memo-related findings.
+
+Local TypeScript and targeted ESLint checks passed. All 163 targeted tests passed using the local TypeScript loader, including six memo tests and the updated Packet RPC test fixture. Before release, check the signed-in Preview workflow with a shared memo, follow-up toggling and a Packet link. Apply the reviewed migration to production before promoting the client.
+
 ## December 29, 2026 — Packet restoration and editor controls released
 
 With Lee's approval, PR #91 merged at `7f3e93c8d319730c587ee58ec4a9c3b3806b3c70`. All 20 changed files matched the tested Preview revision. Production Supabase recorded the Packet restoration migration before the app release. See decisions.md for migration versions. The existing Ready production build `dpl_2ogA4AciV4Jf1CU2awpbPbSdw6QX` was promoted without rebuilding. Both forms.harbaughrealestate.com and harbaugh-forms.vercel.app resolved to it. The previous deployment was `dpl_8gcTS15CovoME2J5poHwgiy95wbd`.

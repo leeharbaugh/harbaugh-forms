@@ -1,5 +1,8 @@
 "use client";
 
+import { MemoHistory } from "@/components/contacts/memo-history";
+import { formatContactDisplayName } from "@/lib/types/contact";
+
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -389,6 +392,12 @@ export function PacketDetail({ packetId }: PacketDetailProps) {
     ? getOrderedContactNames(agreement)
     : packetContactNames;
   const isDeleted = isPacketDeleted(packet);
+  const memoPeople = new Map<number, string>();
+  for (const entry of packet.packet_contacts ?? []) {
+    if (entry.status === "ACTIVE" && entry.contacts?.status === "ACTIVE") {
+      memoPeople.set(entry.contact_id, formatContactDisplayName(entry.contacts));
+    }
+  }
   const documents = sortPacketForms(
     [...(packet.packet_forms ?? [])].filter((document) =>
       isDeleted
@@ -626,6 +635,15 @@ export function PacketDetail({ packetId }: PacketDetailProps) {
             </div>
           </CardContent>
         </Card>
+      )}
+
+      {!isDeleted && (
+        <details className="space-y-3">
+          <summary className="cursor-pointer text-sm font-medium">Private memos for this packet</summary>
+          <MemoHistory key={packetId} scope={{ kind: "packet", id: packetId }}
+            packet={{ id: packetId, label: packet.label }}
+            people={Array.from(memoPeople, ([id, label]) => ({ id, label }))} />
+        </details>
       )}
 
       <Card>

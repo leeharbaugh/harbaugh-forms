@@ -16,6 +16,7 @@ type ContactPickerProps = {
   selectedContactIds: number[];
   onChange: (contactIds: number[]) => void;
   disabled?: boolean;
+  allowReorder?: boolean;
   error?: string | null;
   searchLabel?: string;
   selectedLabel?: string;
@@ -26,6 +27,7 @@ export function ContactPicker({
   selectedContactIds,
   onChange,
   disabled = false,
+  allowReorder = true,
   error,
   searchLabel = "Search contacts",
   selectedLabel = "Selected contacts",
@@ -224,7 +226,7 @@ export function ContactPicker({
               >
                 <div>
                   <p className="font-medium">
-                    {index + 1}. {formatContactDisplayName(contact)}
+                    {allowReorder && `${index + 1}. `}{formatContactDisplayName(contact)}
                   </p>
                   {contact.email && (
                     <p className="text-sm text-muted-foreground">
@@ -234,28 +236,32 @@ export function ContactPicker({
                 </div>
                 {!disabled && (
                   <div className="flex shrink-0 gap-1">
-                    <Button
-                      type="button"
-                      variant="outline"
-                      size="icon"
-                      className="h-8 w-8"
-                      onClick={() => moveContact(index, -1)}
-                      disabled={index === 0}
-                      aria-label="Move up"
-                    >
-                      <ChevronUp className="h-4 w-4" />
-                    </Button>
-                    <Button
-                      type="button"
-                      variant="outline"
-                      size="icon"
-                      className="h-8 w-8"
-                      onClick={() => moveContact(index, 1)}
-                      disabled={index === selectedContacts.length - 1}
-                      aria-label="Move down"
-                    >
-                      <ChevronDown className="h-4 w-4" />
-                    </Button>
+                    {allowReorder && (
+                      <>
+                        <Button
+                          type="button"
+                          variant="outline"
+                          size="icon"
+                          className="h-8 w-8"
+                          onClick={() => moveContact(index, -1)}
+                          disabled={index === 0}
+                          aria-label="Move up"
+                        >
+                          <ChevronUp className="h-4 w-4" />
+                        </Button>
+                        <Button
+                          type="button"
+                          variant="outline"
+                          size="icon"
+                          className="h-8 w-8"
+                          onClick={() => moveContact(index, 1)}
+                          disabled={index === selectedContacts.length - 1}
+                          aria-label="Move down"
+                        >
+                          <ChevronDown className="h-4 w-4" />
+                        </Button>
+                      </>
+                    )}
                     <Button
                       type="button"
                       variant="outline"

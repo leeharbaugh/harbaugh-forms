@@ -25,7 +25,13 @@ type Write = {
 /** Records writes; every packet read returns `packetStatus`. */
 function fakeClient(packetStatus: string) {
   const writes: Write[] = [];
+  const calls: { name: string; args: Record<string, unknown> }[] = [];
   const client = {
+    async rpc(name: string, args: Record<string, unknown>) {
+      calls.push({ name, args });
+      const expected = args.p_deleted ? "ACTIVE" : "DELETED";
+      return { error: packetStatus === expected ? null : { message: "Packet status changed." } };
+    },
     from(table: string) {
       const filters: [string, string, unknown][] = [];
       let values: Record<string, unknown> | null = null;
@@ -59,7 +65,7 @@ function fakeClient(packetStatus: string) {
       return builder;
     },
   };
-  return { client: client as unknown as SupabaseClient, writes };
+  return { client: client as unknown as SupabaseClient, writes, calls };
 }
 
 describe("Packet lifecycle: ACTIVE and DELETED only", () => {
@@ -85,27 +91,27 @@ describe("Packet lifecycle: ACTIVE and DELETED only", () => {
     }
   });
 
-  it("soft delete moves ACTIVE to DELETED", async () => {
-    const { client, writes } = fakeClient("ACTIVE");
+  it("requests atomic deletion and propagates a stale packet error", async () => {
+    const { client, writes, calls } = fakeClient("ACTIVE");
     await deletePacket(client, 1);
-    const packetWrite = writes.find((write) => write.table === "packets");
-    assert.deepEqual(packetWrite?.values, { status: "DELETED" });
-    assert.deepEqual(packetWrite?.filters, [
-      ["eq", "id", 1],
-      ["eq", "status", "ACTIVE"],
+    assert.deepEqual(calls, [
+      { name: "set_packet_deleted", args: { p_packet_id: 1, p_deleted: true } },
     ]);
+    assert.deepEqual(writes, []);
+    await assert.rejects(deletePacket(fakeClient("DELETED").client, 1), /Packet status changed/);
   });
 
-  it("restore moves DELETED to ACTIVE and refuses anything else", async () => {
-    const { client, writes } = fakeClient("DELETED");
+  it("distinguishes saved membership, an empty selection and selected legacy IDs", async () => {
+    const { client, writes, calls } = fakeClient("DELETED");
     await restorePacket(client, 1);
-    const packetWrite = writes.find((write) => write.table === "packets");
-    assert.deepEqual(packetWrite?.values, { status: "ACTIVE" });
-    assert.deepEqual(packetWrite?.filters, [
-      ["eq", "id", 1],
-      ["eq", "status", "DELETED"],
-    ]);
-    await assert.rejects(restorePacket(fakeClient("ACTIVE").client, 1), /Only deleted packets/);
+    await restorePacket(client, 2, []);
+    await restorePacket(client, 3, [7, 8]);
+    assert.deepEqual(calls, [null, [], [7, 8]].map((ids, index) => ({
+      name: "set_packet_deleted",
+      args: { p_packet_id: index + 1, p_deleted: false, p_legacy_form_ids: ids },
+    })));
+    assert.deepEqual(writes, []);
+    await assert.rejects(restorePacket(fakeClient("ACTIVE").client, 1), /Packet status changed/);
   });
 
   it("editing Packet details never writes status", async () => {
