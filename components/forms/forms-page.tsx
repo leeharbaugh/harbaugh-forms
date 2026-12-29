@@ -204,7 +204,10 @@ export function FormsPage({
   );
   const [isHistoryLoading, setIsHistoryLoading] = useState(false);
 
-  useScrollEditorIntoView(formPanelRef, formMode, editingTemplateId);
+  // A second Edit on the same row should reveal the panel again.
+  const [editRequest, setEditRequest] = useState(0);
+  const focusEditorOnClose = useRef(false);
+  useScrollEditorIntoView(formPanelRef, formMode, editRequest);
 
   const loadTemplates = useCallback(async () => {
     const supabase = createClient();
@@ -319,6 +322,8 @@ export function FormsPage({
       setListError(LIBRARY_PERMISSION_DENIED);
       return;
     }
+    focusEditorOnClose.current = true;
+    setEditRequest((request) => request + 1);
     setFormMode("edit");
     setEditingTemplateId(template.id);
     setEditingLifecycle({
@@ -1286,7 +1291,7 @@ export function FormsPage({
       />
 
       {formMode !== "hidden" && (
-        <Card ref={formPanelRef} className="scroll-mt-6">
+        <Card ref={formPanelRef} tabIndex={-1} className="scroll-mt-6">
           <CardHeader>
             <CardTitle>{formTitle}</CardTitle>
             <CardDescription>{formDescription}</CardDescription>
@@ -1542,7 +1547,18 @@ export function FormsPage({
                                 Actions
                               </Button>
                             </DropdownMenuTrigger>
-                            <DropdownMenuContent align="end" className="min-w-[12rem]">
+                            <DropdownMenuContent
+                              align="end"
+                              className="min-w-[12rem]"
+                              onCloseAutoFocus={(event) => {
+                                if (!focusEditorOnClose.current) return;
+                                focusEditorOnClose.current = false;
+                                if (formPanelRef.current) {
+                                  event.preventDefault();
+                                  formPanelRef.current.focus({ preventScroll: true });
+                                }
+                              }}
+                            >
                               {canMap ? (
                                 <DropdownMenuItem asChild>
                                   <Link href={mapFieldsEditorPath(template.id)}>

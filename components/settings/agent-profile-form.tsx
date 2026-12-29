@@ -15,6 +15,7 @@ type AgentProfileFormProps = {
   value: AgentProfileInput;
   onChange: (value: AgentProfileInput) => void;
   onSubmit: () => void;
+  onCancel: () => void;
   isSubmitting: boolean;
   error: string | null;
 };
@@ -23,6 +24,7 @@ export function AgentProfileForm({
   value,
   onChange,
   onSubmit,
+  onCancel,
   isSubmitting,
   error,
 }: AgentProfileFormProps) {
@@ -35,6 +37,7 @@ export function AgentProfileForm({
 
   const handleSubmit = (event: React.FormEvent) => {
     event.preventDefault();
+    if (isSubmitting) return;
     if (validateAgentProfileInput(value)) {
       return;
     }
@@ -43,8 +46,20 @@ export function AgentProfileForm({
 
   const validationError = validateAgentProfileInput(value);
 
+  const actions = (
+    <FormActions>
+      <Button type="button" variant="outline" onClick={onCancel} disabled={isSubmitting}>
+        Cancel
+      </Button>
+      <Button type="submit" disabled={isSubmitting || Boolean(validationError)}>
+        {isSubmitting ? "Saving…" : "Save agent profile"}
+      </Button>
+    </FormActions>
+  );
+
   return (
     <form onSubmit={handleSubmit} className="space-y-6">
+      {actions}
       <p className="text-xs text-muted-foreground">
         Required fields are marked with *
       </p>
@@ -158,11 +173,7 @@ export function AgentProfileForm({
         <p className="text-sm text-destructive">{error ?? validationError}</p>
       )}
 
-      <FormActions>
-        <Button type="submit" disabled={isSubmitting || Boolean(validationError)}>
-          {isSubmitting ? "Saving…" : "Save agent profile"}
-        </Button>
-      </FormActions>
+      {actions}
     </form>
   );
 }

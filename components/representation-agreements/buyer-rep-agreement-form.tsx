@@ -56,6 +56,7 @@ export function BuyerRepAgreementForm({
 
   const handleSubmit = (event: React.FormEvent) => {
     event.preventDefault();
+    if (isSubmitting) return;
     if (readOnly) return;
     const validationError = validateBuyerRepAgreementInput(value);
     if (validationError) return;
@@ -66,8 +67,34 @@ export function BuyerRepAgreementForm({
     ? null
     : validateBuyerRepAgreementInput(value);
 
+  const actions = (
+    <div className="flex flex-wrap gap-2">
+      {!readOnly && (
+        <Button
+          type="submit"
+          disabled={isSubmitting || !!validationError}
+        >
+          {isSubmitting
+            ? "Saving…"
+            : mode === "create"
+              ? "Create agreement"
+              : "Save changes"}
+        </Button>
+      )}
+      <Button
+        type="button"
+        variant="outline"
+        onClick={onCancel}
+        disabled={isSubmitting}
+      >
+        {readOnly ? "Close" : "Cancel"}
+      </Button>
+    </div>
+  );
+
   return (
     <form onSubmit={handleSubmit} className="space-y-8">
+      {!readOnly && actions}
       <section className="space-y-4">
         <div>
           <h3 className="text-lg font-medium">Agreement</h3>
@@ -90,7 +117,7 @@ export function BuyerRepAgreementForm({
           <div className="space-y-2">
             <Label htmlFor="agreement_status">Agreement status</Label>
             <Select
-              id="agreement_status"
+              id="agreement_status"
               value={value.agreement_status}
               onChange={(event) =>
                 setField(
@@ -163,7 +190,7 @@ export function BuyerRepAgreementForm({
           <div className="space-y-2">
             <Label htmlFor="representation_kind">Representation kind *</Label>
             <Select
-              id="representation_kind"
+              id="representation_kind"
               value={value.representation_kind}
               onChange={(event) =>
                 setField(
@@ -366,7 +393,7 @@ export function BuyerRepAgreementForm({
             <Label htmlFor="special_provisions">Special provisions</Label>
             <Textarea
               id="special_provisions"
-              rows={3}
+              rows={3}
               value={value.special_provisions}
               onChange={(event) =>
                 setField("special_provisions", event.target.value)
@@ -418,7 +445,7 @@ export function BuyerRepAgreementForm({
             </Label>
             <Textarea
               id="add_other_document_description"
-              rows={3}
+              rows={3}
               value={value.add_other_document_description}
               onChange={(event) =>
                 setField("add_other_document_description", event.target.value)
@@ -433,28 +460,7 @@ export function BuyerRepAgreementForm({
         <p className="text-sm text-destructive">{error ?? validationError}</p>
       )}
 
-      <div className="flex flex-wrap gap-2">
-        {!readOnly && (
-          <Button
-            type="submit"
-            disabled={isSubmitting || !!validationError}
-          >
-            {isSubmitting
-              ? "Saving…"
-              : mode === "create"
-                ? "Create agreement"
-                : "Save changes"}
-          </Button>
-        )}
-        <Button
-          type="button"
-          variant="outline"
-          onClick={onCancel}
-          disabled={isSubmitting}
-        >
-          {readOnly ? "Close" : "Cancel"}
-        </Button>
-      </div>
+      {actions}
     </form>
   );
 }

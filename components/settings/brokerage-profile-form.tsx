@@ -16,6 +16,7 @@ type BrokerageProfileFormProps = {
   value: BrokerageProfileInput;
   onChange: (value: BrokerageProfileInput) => void;
   onSubmit: () => void;
+  onCancel: () => void;
   isSubmitting: boolean;
   error: string | null;
   /** Shared brokerage profile is view-only for users who cannot change it. */
@@ -26,6 +27,7 @@ export function BrokerageProfileForm({
   value,
   onChange,
   onSubmit,
+  onCancel,
   isSubmitting,
   error,
   readOnly = false,
@@ -39,6 +41,7 @@ export function BrokerageProfileForm({
 
   const handleSubmit = (event: React.FormEvent) => {
     event.preventDefault();
+    if (isSubmitting) return;
     if (readOnly || validateBrokerageProfileInput(value)) {
       return;
     }
@@ -52,8 +55,22 @@ export function BrokerageProfileForm({
     broker_last_name: value.broker_last_name || null,
   });
 
+  const actions = (
+    !readOnly && (
+      <FormActions>
+        <Button type="button" variant="outline" onClick={onCancel} disabled={isSubmitting}>
+          Cancel
+        </Button>
+        <Button type="submit" disabled={isSubmitting || Boolean(validationError)}>
+          {isSubmitting ? "Saving…" : "Save brokerage profile"}
+        </Button>
+      </FormActions>
+    )
+  );
+
   return (
     <form onSubmit={handleSubmit} className="space-y-6">
+      {!readOnly && actions}
       <fieldset disabled={readOnly} className="min-w-0 space-y-6">
       {!readOnly && (
         <p className="text-xs text-muted-foreground">
@@ -234,13 +251,7 @@ export function BrokerageProfileForm({
         <p className="text-sm text-destructive">{error ?? validationError}</p>
       )}
 
-      {!readOnly && (
-        <FormActions>
-          <Button type="submit" disabled={isSubmitting || Boolean(validationError)}>
-            {isSubmitting ? "Saving…" : "Save brokerage profile"}
-          </Button>
-        </FormActions>
-      )}
+      {actions}
     </form>
   );
 }

@@ -12,6 +12,8 @@ Updated December 28, 2026. This is the working list for planning. Item numbers s
 | 4 | 6 | Find and restore inactive Packets |
 | 5 | 4 and 8 | Save buttons at both ends of edit screens and automatic scrolling to Edit Form |
 
+Priorities 4 and 5 are implemented on the feature branch and awaiting preview validation and release. They remain open until production verification.
+
 ## Other open work
 
 Items 13–18 cover address updates, conditional requirements, spouse links, PDF annotations, broker delivery and repository synchronization. Their relative order is undecided.
@@ -172,11 +174,11 @@ The current navigation order already follows this sequence (Contacts, Properties
 - Help can be reopened at any time; nothing in it is dismissed permanently.
 - No change to existing workflows, data, permissions or Native Signing behavior; participant `/sign` pages are unchanged.
 
-## 4. Save buttons at both ends of edit screens
+## 4. Save and Cancel at both ends of edit screens
 
 **Type:** Usability enhancement
 
-On applicable, non-auto-saving edit screens, provide a **Save** button at both the top and bottom so users do not need to scroll to save their work.
+On applicable, non-auto-saving edit screens, provide **Save** and **Cancel** at both the top and bottom so users do not need to scroll to save their work.
 
 **Expected behavior**
 - Both buttons invoke the same save action and validation.
@@ -197,7 +199,9 @@ Add transaction lifecycle statuses to distinguish completed deals from transacti
 - Preserve existing Packet data, generated documents, and history when the status changes.
 - Decide how these statuses appear in filters, lists, and Packet detail screens before implementation.
 
-## 6. View and restore hidden or inactive Packets
+## 6. View and restore deleted Packets
+
+Use **Show deleted** and **Restore**. Restore only previously active forms. For older deletions without a saved form list, review the choices explicitly. Packets have no separate inactive state.
 
 **Type:** Discoverability and recovery enhancement
 
@@ -250,7 +254,7 @@ Earlier history follows.
 2. Scroll down the Forms list to a Form farther down the page.
 3. Choose **Edit Form** for that Form.
 
-**Current observed behavior:** The Edit Form panel opens near the top of the page, but the page scrolls upward only a little instead of bringing that panel into view. The user must manually scroll to the top to reach the editor.
+**Original report:** The Edit Form panel opens near the top of the page, but the page scrolls upward only a little instead of bringing that panel into view. The user must manually scroll to the top to reach the editor.
 
 **Expected behavior**
 - After selecting **Edit Form**, automatically scroll to the newly opened editor so its heading and primary controls are visible without manual scrolling.

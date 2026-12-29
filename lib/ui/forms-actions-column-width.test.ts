@@ -26,9 +26,8 @@ describe("Form Templates Actions column width", () => {
     const page = read(FORMS);
     const actions = parseFormsActionsColumn(page);
 
-    assert.ok(actions.defaultWidth <= 300);
-    assert.ok(actions.minWidth >= 220);
-    assert.ok(actions.maxWidth <= 360);
+    // The column holds one Actions trigger rather than three inline buttons.
+    assert.deepEqual(actions, { defaultWidth: 120, minWidth: 100, maxWidth: 160 });
     assert.ok(actions.minWidth <= actions.defaultWidth);
     assert.ok(actions.defaultWidth <= actions.maxWidth);
 
@@ -36,11 +35,19 @@ describe("Form Templates Actions column width", () => {
       page.lastIndexOf("<ResizableDataTableActionsCell>"),
       page.lastIndexOf("</ResizableDataTableActionsCell>"),
     );
+    assert.ok(tableActions.includes("<DropdownMenuTrigger"));
     assert.ok(tableActions.includes("Map Fields"));
     assert.ok(/\bEdit\b/.test(tableActions));
     assert.ok(tableActions.includes("Delete"));
     assert.equal(tableActions.includes("Copy to Global Library"), false);
     assert.equal(tableActions.includes("Publish Form"), false);
+  });
+
+  it("requests a new scroll on repeated Edit and keeps the menu from pulling focus back", () => {
+    const page = read(FORMS);
+    assert.match(page, /useScrollEditorIntoView\(formPanelRef, formMode, editRequest\)/);
+    assert.match(page, /setEditRequest\(\(request\) => request \+ 1\)/);
+    assert.match(page, /onCloseAutoFocus=[\s\S]*?formPanelRef\.current\.focus\(\{ preventScroll: true \}\)/);
   });
 
   it("clamps previously saved oversized Actions widths without resetting other columns", () => {

@@ -79,6 +79,7 @@ export function CollectionForm({
 
   const handleSubmit = (event: React.FormEvent) => {
     event.preventDefault();
+    if (isSubmitting) return;
     if (readOnly) return;
 
     const validationError = validateCollectionInput(value, {
@@ -115,8 +116,53 @@ export function CollectionForm({
           ? "Organization"
           : null;
 
+  const actions = (
+    <FormActions>
+      <Button
+        type="button"
+        variant="outline"
+        onClick={onCancel}
+        disabled={isSubmitting || isDeleting || isRestoring}
+      >
+        {readOnly ? "Close" : "Cancel"}
+      </Button>
+      {readOnly && !isDeleted && onDelete && (
+        <Button
+          type="button"
+          variant="destructive"
+          onClick={onDelete}
+          disabled={isDeleting || isRestoring}
+        >
+          {isDeleting ? "Deleting…" : "Delete"}
+        </Button>
+      )}
+      {readOnly && isDeleted && onRestore && (
+        <Button
+          type="button"
+          onClick={onRestore}
+          disabled={isDeleting || isRestoring}
+        >
+          {isRestoring ? "Restoring..." : "Restore"}
+        </Button>
+      )}
+      {!readOnly && (
+        <Button
+          type="submit"
+          disabled={isSubmitting || !!validationError}
+        >
+          {isSubmitting
+            ? "Saving…"
+            : mode === "create"
+              ? "Add packet template"
+              : "Save changes"}
+        </Button>
+      )}
+    </FormActions>
+  );
+
   return (
     <form onSubmit={handleSubmit} className="space-y-6">
+      {!readOnly && actions}
       <div className="grid gap-4 sm:grid-cols-2">
         {packetTemplateId != null && (
           <div className="space-y-2">
@@ -261,47 +307,7 @@ export function CollectionForm({
         </p>
       )}
 
-      <FormActions>
-        <Button
-          type="button"
-          variant="outline"
-          onClick={onCancel}
-          disabled={isSubmitting || isDeleting || isRestoring}
-        >
-          {readOnly ? "Close" : "Cancel"}
-        </Button>
-        {readOnly && !isDeleted && onDelete && (
-          <Button
-            type="button"
-            variant="destructive"
-            onClick={onDelete}
-            disabled={isDeleting || isRestoring}
-          >
-            {isDeleting ? "Deleting…" : "Delete"}
-          </Button>
-        )}
-        {readOnly && isDeleted && onRestore && (
-          <Button
-            type="button"
-            onClick={onRestore}
-            disabled={isDeleting || isRestoring}
-          >
-            {isRestoring ? "Restoring..." : "Restore"}
-          </Button>
-        )}
-        {!readOnly && (
-          <Button
-            type="submit"
-            disabled={isSubmitting || !!validationError}
-          >
-            {isSubmitting
-              ? "Saving…"
-              : mode === "create"
-                ? "Add packet template"
-                : "Save changes"}
-          </Button>
-        )}
-      </FormActions>
+      {actions}
     </form>
   );
 }

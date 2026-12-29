@@ -70,6 +70,7 @@ export function FormForm({
 
   const handleSubmit = (event: React.FormEvent) => {
     event.preventDefault();
+    if (isSubmitting) return;
     if (readOnly) return;
 
     const validationError = validateFormInput(value, {
@@ -98,8 +99,36 @@ export function FormForm({
     !readOnly &&
     (mode === "create" || (mode === "edit" && replacePdf && canReplacePdf));
 
+  const actions = (
+    <FormActions>
+      {!hideFooterActions && (
+        <Button
+          type="button"
+          variant="outline"
+          onClick={onCancel}
+          disabled={isSubmitting}
+        >
+          {readOnly ? "Close" : "Cancel"}
+        </Button>
+      )}
+      {!readOnly && (
+        <Button
+          type="submit"
+          disabled={isSubmitting || !!validationError}
+        >
+          {isSubmitting
+            ? "Saving…"
+            : mode === "create"
+              ? "Add form template"
+              : "Save changes"}
+        </Button>
+      )}
+    </FormActions>
+  );
+
   return (
     <form onSubmit={handleSubmit} className="space-y-6">
+      {!readOnly && actions}
       {lifecycleBanner ? (
         <p className="rounded-md border border-border bg-muted/40 px-3 py-2 text-sm text-muted-foreground">
           {lifecycleBanner}
@@ -279,30 +308,7 @@ export function FormForm({
         <p className="text-sm text-destructive">{error ?? validationError}</p>
       )}
 
-      <FormActions>
-        {!hideFooterActions && (
-          <Button
-            type="button"
-            variant="outline"
-            onClick={onCancel}
-            disabled={isSubmitting}
-          >
-            {readOnly ? "Close" : "Cancel"}
-          </Button>
-        )}
-        {!readOnly && (
-          <Button
-            type="submit"
-            disabled={isSubmitting || !!validationError}
-          >
-            {isSubmitting
-              ? "Saving…"
-              : mode === "create"
-                ? "Add form template"
-                : "Save changes"}
-          </Button>
-        )}
-      </FormActions>
+      {actions}
     </form>
   );
 }
