@@ -6,9 +6,8 @@ Updated December 29, 2026. This is the working list for planning. Item numbers s
 
 | Priority | Item | Work |
 | --- | --- | --- |
-| 1 | 11 | Private contact memos and follow-ups (in development) |
-| 2 | 5 | Closed and abandoned Packet statuses |
-| 3 | 12 | Automatic copies after signing |
+| 1 | 5 | Closed and abandoned Packet statuses |
+| 2 | 12 | Automatic copies after signing |
 
 ## Other open work
 
@@ -17,6 +16,8 @@ Items 13–18 cover address updates, conditional requirements, spouse links, PDF
 **Deferred** — Item 9, warnings for incomplete agent profiles.
 
 ## Completed work
+
+PR #93 went live December 29, 2026. Item 11 adds private dated memos for one or more Contacts, an optional Packet link and a Follow-ups list.
 
 PR #91 went live December 29, 2026. Items 4, 6 and 8 cover paired Save and Cancel controls, selective Packet restoration and scrolling to Edit Form.
 
@@ -28,9 +29,9 @@ Native Signing went live on October 28, 2026. The October 26 credential rotation
 - Item 7 — Zero-mapping Form publishing (live since 2026-10-31; verified in production on #2 and #4).
 - Item 10 — Remove personalized footers from shared PDF templates (completed 2026-10-31; all 33 affected templates and Susan's 5 Draft copies are footer-free).
 
-## 11. Dated contact memos and milestones
+## 11. Dated contact memos and milestones (complete)
 
-Give each Contact a chronological history of conversations, follow-ups and transaction events. Let users record when an event happened separately from when they entered the memo. Examples include an offer submitted, a contract executed and a closing. Keep general notes usable without a Packet. Use one author-only memo for one or more Contacts and an optional Packet. A Follow-up needed checkbox adds it to the author's list until cleared. No deadline or notification. Implemented on the feature branch, awaiting authenticated Preview testing and release.
+Give each Contact a chronological history of conversations, follow-ups and transaction events. Let users record when an event happened separately from when they entered the memo. Examples include an offer submitted, a contract executed and a closing. Keep general notes usable without a Packet. Use one author-only memo for one or more Contacts and an optional Packet. A Follow-up needed checkbox adds it to the author's list until cleared. No deadline or notification. Verified in signed-in Preview and released in PR #93 on December 29, 2026.
 
 ## 12. Automatic copies after signing
 

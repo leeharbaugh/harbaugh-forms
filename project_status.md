@@ -1,14 +1,16 @@
 # Harbaugh Forms — Project Status
 
-## December 29, 2026 — Private contact memos (development, item 11)
+## December 29, 2026 — Private contact memos (released, item 11)
 
-Lee confirmed the Packet and editor release looks good in production. Work on contact memos is on a separate branch. Production has not received the memo migration.
+Lee confirmed the Packet and editor release looks good in production. With Lee’s approval, PR #93 merged at `ce24612942ea96d9f140be29f6704f6b151b6144`. All 16 changed files matched the tested Preview commit `ceb4403`. After the production migration and isolated browser checks, Vercel promoted `dpl_FwqqXRaqpMocuo4TeVtijrU9Jifo` without a rebuild. Both forms.harbaughrealestate.com and harbaugh-forms.vercel.app resolved to that deployment. The previous live build was `dpl_2ogA4AciV4Jf1CU2awpbPbSdw6QX`.
 
 Contacts → View opens the dated memo history. One entry may appear on several Contacts and one optional Packet. Select **Private memos for this packet** on Packet details to view or add entries. Contacts → Follow-ups shows the author's flagged entries, one per memo. Clearing the flag keeps the history. Existing Contact Notes are unchanged.
 
 Development migration `20261229223347_private_contact_memos.sql` applied. The rollback script in `supabase/tests/private_contact_memos.sql` verified that another administrator with access to the same Contact and Packet could neither read nor edit the memo or its associations. It also checked atomic saves, stale updates, follow-up flags and soft deletion. No fixture memos or links remain. The development security advisor returned no memo-related findings.
 
-Local TypeScript and targeted ESLint checks passed. All 163 targeted tests passed using the local TypeScript loader, including six memo tests and the updated Packet RPC test fixture. Before release, check the signed-in Preview workflow with a shared memo, follow-up toggling and a Packet link. Apply the reviewed migration to production before promoting the client.
+Local TypeScript and targeted ESLint checks passed. All 163 targeted tests passed using the local TypeScript loader, including six memo tests and the updated Packet RPC test fixture. Signed-in Preview checks covered a shared showing edited from a second Contact, its Packet history, a standalone note, date ordering, flagging and clearing, cancellation, deletion and phone-width layout. Both disposable memos and their links were removed from development.
+
+Production used the expected Supabase URL. The six row-level policies, column grants and function bodies matched development. The production security advisor reported no memo-related findings. The isolated build displayed login and password recovery. Both live domains redirected signed-out Follow-ups requests to login. Browser and runtime checks found no errors. Counts and full-row fingerprints were unchanged for 31 Contacts, 20 Packets and 64 Packet Forms. Signed-in memo testing was confined to Preview.
 
 ## December 29, 2026 — Packet restoration and editor controls released
 

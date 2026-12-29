@@ -6,6 +6,8 @@ Lee chose one shared entry for all selected Contacts, with an optional Packet. T
 
 The event date is a local calendar date independent of the database timestamps. The Follow-up needed checkbox controls a private list. Clearing it keeps the history. No deadline or notification is required. Use fixed categories initially, save links with the memo in a single transaction and reject stale edits. Deleting a memo hides it across its linked records without deleting those records.
 
+Production rollout of PR #93 used the reviewed `20261229223347_private_contact_memos.sql` migration. Supabase recorded it as `20261229231713` in production and `20261229223347` in development. Treat both versions as the same migration when comparing environments. Do not replay it. If the application needs to roll back, keep the additive schema and any saved memos intact.
+
 ## December 29, 2026 — Packet restoration rollout
 
 Production recorded `packet_restore_snapshot` as `20261229212320`. Its repository and development version is `20261228171528`. These identify the same schema change. Account for this timestamp difference before using version-based migration tooling. Do not replay the migration in production. The new client depends on the database function. Refresh stale sessions after release because earlier clients still use the old restore logic.
