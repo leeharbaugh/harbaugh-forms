@@ -21,6 +21,7 @@ type ContactPickerProps = {
   searchLabel?: string;
   selectedLabel?: string;
   emptySelectedMessage?: string;
+  excludeContactId?: number;
 };
 
 export function ContactPicker({
@@ -32,6 +33,7 @@ export function ContactPicker({
   searchLabel = "Search contacts",
   selectedLabel = "Selected contacts",
   emptySelectedMessage = "No contacts selected yet.",
+  excludeContactId,
 }: ContactPickerProps) {
   const [searchQuery, setSearchQuery] = useState("");
   const [searchResults, setSearchResults] = useState<Contact[]>([]);
@@ -101,6 +103,7 @@ export function ContactPicker({
       .order("entity_name", { ascending: true, nullsFirst: false })
       .limit(10);
 
+    if (excludeContactId != null) query = query.neq("id", excludeContactId);
     if (visibility?.onlyMyData) {
       query = query.eq("owner_user_id", visibility.userId);
     }
@@ -114,7 +117,7 @@ export function ContactPicker({
     }
 
     setIsSearching(false);
-  }, [searchQuery]);
+  }, [searchQuery, excludeContactId]);
 
   useEffect(() => {
     const timeout = setTimeout(() => {

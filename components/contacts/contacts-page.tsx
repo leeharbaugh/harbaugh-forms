@@ -1,6 +1,9 @@
 "use client";
 
 import { ContactForm } from "@/components/contacts/contact-form";
+import { MemoEditor } from "@/components/contacts/memo-editor";
+import { followUpContactIds } from "@/lib/contact-memos";
+import { Flag } from "lucide-react";
 import { ListEmptyState } from "@/components/list-empty-state";
 import { ListPageHeader } from "@/components/list-page-header";
 import { ListRowActions } from "@/components/list-row-actions";
@@ -40,6 +43,44 @@ type FormMode = "hidden" | "create" | "edit";
 export function ContactsPage() {
   const pathname = usePathname();
   const [contacts, setContacts] = useState<Contact[]>([]);
+  const [memoContact, setMemoContact] = useState<Contact | null>(null);
+  const memoDialog = useRef<HTMLDialogElement>(null);
+  const savingMemo = useRef(false);
+  const [memoNotice, setMemoNotice] = useState("");
+  const [flaggedIds, setFlaggedIds] = useState<Set<number>>(new Set());
+  const [flagError, setFlagError] = useState(false);
+  const [flagRevision, setFlagRevision] = useState(0);
+  const refreshFlags = useCallback(() => setFlagRevision((value) => value + 1), []);
+
+  useEffect(() => {
+    if (memoContact) memoDialog.current?.showModal();
+  }, [memoContact]);
+
+  useEffect(() => {
+    if (pathname !== "/contacts") return;
+    let current = true;
+    followUpContactIds(createClient()).then((ids) => {
+      if (!current) return;
+      setFlaggedIds(ids);
+      setFlagError(false);
+    }).catch(() => {
+      if (!current) return;
+      setFlaggedIds(new Set());
+      setFlagError(true);
+    });
+    return () => { current = false; };
+  }, [pathname, flagRevision]);
+
+  useEffect(() => {
+    if (pathname !== "/contacts") return;
+    window.addEventListener("focus", refreshFlags);
+    window.addEventListener("pageshow", refreshFlags);
+    return () => {
+      window.removeEventListener("focus", refreshFlags);
+      window.removeEventListener("pageshow", refreshFlags);
+    };
+  }, [pathname, refreshFlags]);
+
   const [searchQuery, setSearchQuery] = useState("");
   const [isLoading, setIsLoading] = useState(true);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -124,19 +165,22 @@ export function ContactsPage() {
   useEffect(() => {
     if (pathname === "/contacts") {
       closeForm();
+      setMemoNotice("");
     }
   }, [pathname, closeForm]);
 
   useEffect(() => {
     const handleReset = () => {
       closeForm();
+      setMemoNotice("");
+      refreshFlags();
     };
 
     window.addEventListener(CONTACTS_LIST_RESET_EVENT, handleReset);
     return () => {
       window.removeEventListener(CONTACTS_LIST_RESET_EVENT, handleReset);
     };
-  }, [closeForm]);
+  }, [closeForm, refreshFlags]);
 
   useScrollEditorIntoView(formPanelRef, formMode, editingContactId);
 
@@ -247,6 +291,24 @@ export function ContactsPage() {
 
   return (
     <div className="flex w-full max-w-6xl flex-col gap-6">
+      <dialog ref={memoDialog}
+        aria-label={memoContact ? `Add memo for ${formatContactDisplayName(memoContact)}` : "Add memo"}
+        className="m-auto max-h-[90dvh] w-[calc(100%-2rem)] max-w-2xl overflow-y-auto overscroll-contain rounded-lg bg-background text-foreground shadow-lg backdrop:bg-black/40"
+        onCancel={(event) => { if (savingMemo.current) event.preventDefault(); }}
+        onClose={() => setMemoContact(null)}
+      >
+        {memoContact && <MemoEditor key={memoContact.id}
+          scope={{ kind: "contact", id: memoContact.id, label: formatContactDisplayName(memoContact) }}
+          memo={null} people={[]}
+          onSavingChange={(saving) => { savingMemo.current = saving; }}
+          onCancel={() => memoDialog.current?.close()}
+          onSaved={() => {
+            memoDialog.current?.close();
+            setMemoNotice(`Memo saved for ${formatContactDisplayName(memoContact)}.`);
+            refreshFlags();
+          }}
+        />}
+      </dialog>
       <ConfirmDeleteDialog
         open={contactPendingDelete != null}
         objectType="contact"
@@ -269,7 +331,7 @@ export function ContactsPage() {
       />
       <ListPageHeader
         title="Contacts"
-        description="View a contact to see private memos or add a new one."
+        description="Add a private memo or select View to see the contact’s history. Flags show your open follow-ups."
         action={
           formMode === "hidden" ? (
             <div className="flex flex-wrap gap-2">
@@ -325,6 +387,13 @@ export function ContactsPage() {
           />
 
           {listError && <p className="text-sm text-destructive">{listError}</p>}
+          {memoNotice && <p role="status" className="text-sm">{memoNotice}</p>}
+          {flagError && (
+            <p role="alert" className="text-sm text-destructive">
+              Follow-up flags unavailable.{" "}
+              <button type="button" className="underline" onClick={refreshFlags}>Retry</button>
+            </p>
+          )}
 
           {isLoading ? (
             <p className="text-sm text-muted-foreground">Loading contacts…</p>
@@ -345,11 +414,20 @@ export function ContactsPage() {
               {contacts.map((contact) => (
                 <div
                   key={contact.id}
-                  className="flex flex-col gap-3 px-4 py-3.5 transition-colors hover:bg-muted/40 focus-within:bg-muted/30 sm:flex-row sm:items-center sm:justify-between"
+                  className={`flex flex-col gap-3 px-4 py-3.5 transition-colors sm:flex-row sm:items-center sm:justify-between ${
+                    flaggedIds.has(contact.id)
+                      ? "bg-amber-50 hover:bg-amber-100/70 dark:bg-amber-950/30 dark:hover:bg-amber-950/50"
+                      : "hover:bg-muted/40 focus-within:bg-muted/30"
+                  }`}
                 >
-                  <div className="min-w-0 space-y-0.5">
-                    <p className="font-medium text-foreground">
+                  <div className="min-w-0 space-y-0.5 [overflow-wrap:anywhere]">
+                    <p className="flex flex-wrap items-center gap-2 font-medium text-foreground">
                       {formatContactDisplayName(contact)}
+                      {flaggedIds.has(contact.id) && (
+                        <span className="inline-flex items-center gap-1 rounded-full bg-amber-100 px-2 py-1 text-xs font-semibold text-amber-900 dark:bg-amber-900 dark:text-amber-100">
+                          <Flag aria-hidden className="size-3.5" /> Follow-up needed
+                        </span>
+                      )}
                     </p>
                     <p className="text-sm text-muted-foreground">
                       {contact.contact_type === "ENTITY"
@@ -368,9 +446,15 @@ export function ContactsPage() {
                       </p>
                     )}
                   </div>
-                  <ListRowActions align="start" className="sm:justify-end">
+                  <ListRowActions align="start" wrap className="sm:shrink-0 sm:justify-end">
                     <Button variant="outline" size="sm" asChild>
                       <Link href={`/contacts/${contact.id}`}>View</Link>
+                    </Button>
+                    <Button variant="outline" size="sm" onClick={() => {
+                      setMemoNotice("");
+                      setMemoContact(contact);
+                    }}>
+                      Add memo
                     </Button>
                     <Button
                       variant="outline"

@@ -288,7 +288,7 @@ export function ContactDetail({ contactId }: ContactDetailProps) {
       {listError && <p className="text-sm text-destructive">{listError}</p>}
 
       <div hidden={formMode === "edit"}>
-        <MemoHistory key={contactId} scope={{ kind: "contact", id: contactId }} />
+        <MemoHistory key={contact.id} scope={{ kind: "contact", id: contact.id, label: displayName }} />
       </div>
 
       {formMode === "edit" ? (

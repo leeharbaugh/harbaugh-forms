@@ -1,5 +1,11 @@
 # Harbaugh Forms — Project Status
 
+## December 29, 2026 — Contact memo shortcuts and follow-up flags (development)
+
+Lee reported that Save appeared to require another person on a Contact. The released draft already included the originating ID, but the picker could remove it and prompted for another contact. The exact reported sequence is unconfirmed. The new editor names the current Contact immediately and keeps that person attached when other people are added or removed. Add memo on the Contacts list opens the same editor in a dialog and preserves the search. A tinted row and a labeled flag mark Contacts with open follow-ups.
+
+TypeScript, targeted lint and 166 tests passed locally. The rollback test now covers overlapping private follow-ups. Verify both entry points, single-person saves, multiple flags and mobile layout in signed-in Preview before promotion. No migration is required. PR #93 remains live.
+
 ## December 29, 2026 — Private contact memos (released, item 11)
 
 Lee confirmed the Packet and editor release looks good in production. With Lee’s approval, PR #93 merged at `ce24612942ea96d9f140be29f6704f6b151b6144`. All 16 changed files matched the tested Preview commit `ceb4403`. After the production migration and isolated browser checks, Vercel promoted `dpl_FwqqXRaqpMocuo4TeVtijrU9Jifo` without a rebuild. Both forms.harbaughrealestate.com and harbaugh-forms.vercel.app resolved to that deployment. The previous live build was `dpl_2ogA4AciV4Jf1CU2awpbPbSdw6QX`.

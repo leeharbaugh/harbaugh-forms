@@ -1,5 +1,9 @@
 # Harbaugh Forms — Architectural Decisions
 
+## December 29, 2026 — Creating memos from Contacts
+
+Keep the originating Contact fixed for new memos opened from either a Contact or its list row. Other Contacts and the Packet are optional. Existing memos retain editable links. Derive the list indicator from the signed-in author’s active flagged memos under the existing row-level policies. Never store a shared flag on a Contact. One remaining open memo keeps the indicator visible after others are cleared or deleted.
+
 ## December 29, 2026 — Private contact memos
 
 Lee chose one shared entry for all selected Contacts, with an optional Packet. The author alone can read or edit it in the app, including when an administrator can view the linked records. Apply account access and author checks to both the memo and its associations. Let the database assign the author. Memos stay out of Contact Notes, form fields, signing packages and email.
