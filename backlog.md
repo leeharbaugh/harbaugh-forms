@@ -1,8 +1,6 @@
 # Harbaugh Forms — Development backlog
 
-Updated December 29, 2026. This is the working list for planning. Item numbers stay fixed when priorities change. Check current behavior before starting any item.
-
-**Item 11 follow-up in development** — Keep the starting Contact attached to new memos, offer Add memo on each row and highlight Contacts with private open follow-ups. The original memo release remains live.
+Updated December 30, 2026. This is the working list for planning. Item numbers stay fixed when priorities change. Check current behavior before starting any item.
 
 ## Current priorities
 
@@ -18,6 +16,8 @@ Items 13–18 cover address updates, conditional requirements, spouse links, PDF
 **Deferred** — Item 9, warnings for incomplete agent profiles.
 
 ## Completed work
+
+PR #95 went live December 30, 2026. New memos retain the starting Contact. Each Contact row offers Add memo and highlights the author’s open follow-ups.
 
 PR #93 went live December 29, 2026. Item 11 adds private dated memos for one or more Contacts, an optional Packet link and a Follow-ups list.
 

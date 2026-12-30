@@ -1,10 +1,14 @@
 # Harbaugh Forms — Project Status
 
-## December 29, 2026 — Contact memo shortcuts and follow-up flags (development)
+## December 30, 2026 — Contact memo shortcuts and follow-up flags released
 
 Lee reported that Save appeared to require another person on a Contact. The released draft already included the originating ID, but the picker could remove it and prompted for another contact. The exact reported sequence is unconfirmed. The new editor names the current Contact immediately and keeps that person attached when other people are added or removed. Add memo on the Contacts list opens the same editor in a dialog and preserves the search. A tinted row and a labeled flag mark Contacts with open follow-ups.
 
-TypeScript, targeted lint and 166 tests passed locally. The rollback test now covers overlapping private follow-ups. Verify both entry points, single-person saves, multiple flags and mobile layout in signed-in Preview before promotion. No migration is required. PR #93 remains live.
+With Lee’s approval, PR #95 merged at `fc850c81a523ac3811d38de75fb122325419accd`. All ten changed files matched the approved revision `0ebdcab`. Production now serves `dpl_BBnS17rupE6kuSWDhNXneXTar1Vo` on forms.harbaughrealestate.com and harbaugh-forms.vercel.app. The previous deployment was `dpl_FwqqXRaqpMocuo4TeVtijrU9Jifo`. No migration or production data changes were needed.
+
+Signed-in Preview testing at `d717e6c` verified both entry points with memo text alone, optional participants, search retention, a 390 px layout and one badge per Contact. Overlapping follow-ups marked two Contacts, then one, then none as memos were cleared or deleted. Three disposable memos and their links were removed from development. A focused database rollback check confirmed the same counts. The extended SQL test did not return a result. The final one-line change clears an earlier save notice on returning to Contacts. TypeScript, targeted lint and all 166 tests passed again. Signed-in checks preceded that last change.
+
+The production Supabase URL was verified. The isolated production build displayed login and password recovery. Both live domains redirected signed-out Contacts requests to login, as did Follow-ups on the custom domain. No browser errors or error/fatal runtime entries appeared at the release check.
 
 ## December 29, 2026 — Private contact memos (released, item 11)
 
