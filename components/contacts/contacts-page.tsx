@@ -165,6 +165,7 @@ export function ContactsPage() {
   useEffect(() => {
     if (pathname === "/contacts") {
       closeForm();
+      setMemoNotice("");
     }
   }, [pathname, closeForm]);
 
