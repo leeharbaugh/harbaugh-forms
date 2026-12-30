@@ -2,6 +2,8 @@
 
 Updated December 29, 2026. This is the working list for planning. Item numbers stay fixed when priorities change. Check current behavior before starting any item.
 
+**Item 11 follow-up in development** — Keep the starting Contact attached to new memos, offer Add memo on each row and highlight Contacts with private open follow-ups. The original memo release remains live.
+
 ## Current priorities
 
 | Priority | Item | Work |

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useId, useRef, useState } from "react";
+import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { ContactPicker } from "@/components/contacts/contact-picker";
 import { AppCheckbox } from "@/components/ui/app-checkbox";
 import { Button } from "@/components/ui/button";
@@ -85,16 +85,23 @@ function PacketPicker({ selected, onSelect }: {
   );
 }
 
-export function MemoEditor({ scope, memo, packet, people, onSaved, onCancel }: {
+export function MemoEditor({ scope, memo, packet, people, onSaved, onCancel, onSavingChange }: {
   scope: MemoScope;
   memo: Memo | null;
   packet?: Choice;
   people: Choice[];
   onSaved: () => void;
   onCancel: () => void;
+  onSavingChange?: (saving: boolean) => void;
 }) {
   const id = useId();
   const [draft, setDraft] = useState(() => draftFor(scope, memo, new Date()));
+  // Only a new contact-scoped memo has a fixed recipient. Existing links stay editable.
+  const origin = !memo && scope.kind === "contact" ? scope : null;
+  const [showOthers, setShowOthers] = useState(false);
+  const selectableIds = useMemo(() => origin
+    ? draft.contactIds.filter((key) => key !== origin.id)
+    : draft.contactIds, [draft.contactIds, origin]);
   const [selected, setSelected] = useState<Choice | null>(() =>
     memo ? memo.packets ?? (memo.packet_id ? { id: memo.packet_id, label: "Unavailable packet" } : null)
       : packet ?? null);
@@ -113,6 +120,7 @@ export function MemoEditor({ scope, memo, packet, people, onSaved, onCancel }: {
     if (pending.current || issue) return;
     pending.current = true;
     setBusy(true);
+    onSavingChange?.(true);
     try {
       await saveMemo(createClient(), draft, memo);
       onSaved();
@@ -120,6 +128,8 @@ export function MemoEditor({ scope, memo, packet, people, onSaved, onCancel }: {
       setError(reason instanceof Error ? reason.message : "Could not save memo.");
       pending.current = false;
       setBusy(false);
+    } finally {
+      onSavingChange?.(false);
     }
   }
 
@@ -141,7 +151,9 @@ export function MemoEditor({ scope, memo, packet, people, onSaved, onCancel }: {
       className="space-y-4 rounded-lg border bg-background p-4"
     >
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h3 className="font-semibold">{memo ? "Edit memo" : "New memo"}</h3>
+        <h3 className="font-semibold [overflow-wrap:anywhere]">
+          {memo ? "Edit memo" : origin ? `New memo for ${origin.label || "Contact #" + origin.id}` : "New memo"}
+        </h3>
         {actions}
       </div>
       {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
@@ -165,6 +177,9 @@ export function MemoEditor({ scope, memo, packet, people, onSaved, onCancel }: {
           <Textarea id={id + "-body"} value={draft.body} maxLength={10000} required
             placeholder="What happened? What do you want to remember?"
             onChange={(e) => patch({ body: e.target.value })} />
+          {origin && !draft.body.trim() && (
+            <p className="text-sm text-muted-foreground">Enter memo text to enable Save. No other contact is required.</p>
+          )}
         </div>
         <div className="flex items-center gap-2">
           <AppCheckbox id={id + "-flag"} checked={draft.followUp}
@@ -182,9 +197,18 @@ export function MemoEditor({ scope, memo, packet, people, onSaved, onCancel }: {
             ))}
           </div>
         )}
-        <ContactPicker allowReorder={false} selectedContactIds={draft.contactIds}
-          onChange={(contactIds) => patch({ contactIds })}
-          selectedLabel="Show this memo on" searchLabel="Add a contact" />
+        {origin && !showOthers ? (
+          <Button type="button" variant="outline" size="sm" onClick={() => setShowOthers(true)}>
+            Add another contact (optional)
+          </Button>
+        ) : (
+          <ContactPicker allowReorder={false} selectedContactIds={selectableIds}
+            excludeContactId={origin?.id}
+            onChange={(ids) => patch({ contactIds: origin ? [origin.id, ...ids] : ids })}
+            selectedLabel={origin ? "Additional contacts" : "Show this memo on"}
+            emptySelectedMessage={origin ? "No additional contacts." : undefined}
+            searchLabel={origin ? "Search for another contact" : "Add a contact"} />
+        )}
         {memo?.links.filter((link) => link.contacts?.status !== "ACTIVE" && draft.contactIds.includes(link.contact_id))
           .map((link) => (
             <Button key={link.contact_id} type="button" size="sm" variant="outline"
@@ -199,7 +223,9 @@ export function MemoEditor({ scope, memo, packet, people, onSaved, onCancel }: {
       {draft.contactIds.length > 1 && (
         <p className="text-sm text-muted-foreground">All selected contacts will show the same private memo. Changes apply everywhere.</p>
       )}
-      {issue && <p className="text-sm text-muted-foreground">{issue}</p>}
+      {issue && !(origin && !draft.body.trim() && draft.eventDate) && (
+        <p className="text-sm text-muted-foreground">{issue}</p>
+      )}
       {error && <p className="text-sm text-destructive">{error}</p>}
       {actions}
     </form>

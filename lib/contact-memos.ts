@@ -8,7 +8,7 @@ export const memoCategories = [
 export type MemoCategory = (typeof memoCategories)[number];
 
 export type MemoScope =
-  | { kind: "contact"; id: number }
+  | { kind: "contact"; id: number; label?: string }
   | { kind: "packet"; id: number }
   | { kind: "follow-ups" };
 
@@ -68,6 +68,25 @@ export function memoError(draft: MemoDraft) {
 }
 
 export const pageSize = 10;
+
+// The same author-only policies as Follow-ups apply to both sides of this join.
+// Fetch only identifiers, independently of the memo history's ten-row pages.
+export async function followUpContactIds(client: SupabaseClient) {
+  const ids = new Set<number>();
+  const batch = 500;
+  for (let offset = 0; ; offset += batch) {
+    const { data, error } = await client.from("contact_memo_contacts")
+      .select("contact_id,memo:contact_memos!inner(id)")
+      .eq("memo.status", "ACTIVE")
+      .eq("memo.follow_up_needed", true)
+      .order("contact_id").order("memo_id")
+      .range(offset, offset + batch - 1);
+    if (error) throw new Error("Could not load follow-up flags.");
+    for (const row of data) ids.add(row.contact_id);
+    if (data.length < batch) return ids;
+  }
+}
+
 export async function listMemos(client: SupabaseClient, scope: MemoScope, page: number) {
   // A separate filter join keeps the other contacts on a shared memo visible.
   const select = `

@@ -6,6 +6,7 @@ declare
   member_id uuid;
   admin_id uuid;
   entry uuid;
+  second_entry uuid;
   revision timestamptz;
   before_failed_edit timestamptz;
 begin
@@ -32,6 +33,15 @@ begin
     raise exception 'Missing shared links';
   end if;
 
+  -- Contact flags count people, even when one has multiple open follow-ups.
+  second_entry := public.save_contact_memo(null,null,array[-910110]::bigint[],null,
+    current_date,'General note','Independent follow-up',true);
+  if (select count(distinct l.contact_id) from public.contact_memo_contacts l
+    join public.contact_memos m on m.id=l.memo_id
+    where m.status='ACTIVE' and m.follow_up_needed and m.id in (entry,second_entry)) <> 2 then
+    raise exception 'Both contacts should be flagged';
+  end if;
+
   -- Administrator has actual access to the same Contact and Packet.
   perform set_config('request.jwt.claim.sub',admin_id::text,true);
   if not exists (select from public.contacts where id=-910110)
@@ -41,6 +51,10 @@ begin
   if exists (select from public.contact_memos where id=entry)
     or exists (select from public.contact_memo_contacts where memo_id=entry) then
     raise exception 'Another user saw private content or links';
+  end if;
+  if exists (select from public.contact_memo_contacts l join public.contact_memos m on m.id=l.memo_id
+    where m.status='ACTIVE' and m.follow_up_needed and m.id in (entry,second_entry)) then
+    raise exception 'Administrator saw private flags';
   end if;
   update public.contact_memos set status='DELETED' where id=entry;
   if found then raise exception 'Another user edited a memo'; end if;
@@ -57,6 +71,17 @@ begin
   perform set_config('request.jwt.claim.sub',member_id::text,true);
   perform public.save_contact_memo(entry,revision,array[-910111]::bigint[],null,
     '2026-01-06','Phone call','Spoke again',false);
+  if (select array_agg(distinct l.contact_id) from public.contact_memo_contacts l
+    join public.contact_memos m on m.id=l.memo_id
+    where m.status='ACTIVE' and m.follow_up_needed and m.id in (entry,second_entry))
+    is distinct from array[-910110]::bigint[] then
+    raise exception 'Only the independent follow-up should remain';
+  end if;
+  update public.contact_memos set status='DELETED' where id=second_entry;
+  if exists (select from public.contact_memo_contacts l join public.contact_memos m on m.id=l.memo_id
+    where m.status='ACTIVE' and m.follow_up_needed and m.id in (entry,second_entry)) then
+    raise exception 'Cleared or deleted memo still flags a contact';
+  end if;
   select update_date into strict before_failed_edit from public.contact_memos
     where id=entry and not follow_up_needed and packet_id is null and body='Spoke again';
   if (select count(*) from public.contact_memo_contacts where memo_id=entry) <> 1 then

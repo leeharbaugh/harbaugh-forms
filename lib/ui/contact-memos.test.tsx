@@ -4,7 +4,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { createClient } from "@supabase/supabase-js";
 import { MemoEditor } from "../../components/contacts/memo-editor";
 import {
-  changeMemo, draftFor, eventLabel, listMemos, localDay, memoCategories,
+  changeMemo, draftFor, eventLabel, followUpContactIds, listMemos, localDay, memoCategories,
   memoError, pageSize, saveMemo, type Memo,
 } from "../contact-memos";
 
@@ -19,7 +19,7 @@ const original: Memo = {
   links: [{ contact_id: 42, contacts: null }, { contact_id: 47, contacts: null }],
 };
 
-function mockClient(response: unknown) {
+function mockClient(response: unknown, status = 200) {
   const requests: { url: URL; method: string; body: Record<string, unknown> }[] = [];
   const client = createClient("https://example.invalid", "fixture", {
     auth: { persistSession: false, autoRefreshToken: false },
@@ -29,12 +29,55 @@ function mockClient(response: unknown) {
           url: new URL(String(url)), method: init?.method ?? "GET",
           body: init?.body ? JSON.parse(String(init.body)) : {},
         });
-        return new Response(JSON.stringify(response), { headers: { "Content-Type": "application/json" } });
+        const payload = typeof response === "function" ? response(requests.length) : response;
+        return new Response(JSON.stringify(payload), { status, headers: { "Content-Type": "application/json" } });
       },
     },
   });
   return { client, requests };
 }
+
+it("shows the originating contact before any lookup and saves with just memo text", async () => {
+  const origin = { ...scope, label: "Test Buyer" };
+  const html = renderToStaticMarkup(<MemoEditor scope={origin} memo={null} people={[]}
+    onCancel={() => {}} onSaved={() => {}} />);
+  assert.match(html, /New memo for Test Buyer/);
+  assert.match(html, /Add another contact \(optional\)/);
+  assert.doesNotMatch(html, /Search by name|Select at least one contact|No contacts selected|aria-label="Remove"/);
+  const draft = draftFor(origin, null, today);
+  assert.equal(memoError(draft), "Enter a memo.");
+  draft.body = "Called about closing";
+  assert.equal(memoError(draft), null);
+  const { client, requests } = mockClient(original.id);
+  await saveMemo(client, draft, null);
+  assert.deepEqual(requests[0].body.p_contacts, [42]);
+  assert.equal(requests[0].body.p_packet, null);
+});
+
+it("keeps contact selection available for Packet, Follow-ups and existing memo edits", () => {
+  for (const editorScope of [{ kind: "packet", id: 18 }, { kind: "follow-ups" }, scope] as const) {
+    const html = renderToStaticMarkup(<MemoEditor scope={editorScope}
+      memo={editorScope.kind === "contact" ? original : null} people={[]}
+      onCancel={() => {}} onSaved={() => {}} />);
+    assert.match(html, /Add a contact/);
+    assert.doesNotMatch(html, /New memo for/);
+  }
+});
+
+it("flags every linked contact once across pages and requests only active flagged IDs", async () => {
+  const { client, requests } = mockClient((page: number) => page === 1
+    ? Array(500).fill({ contact_id: 42 }) : [{ contact_id: 47 }]);
+  assert.deepEqual(await followUpContactIds(client), new Set([42, 47]));
+  assert.equal(requests.length, 2);
+  assert.equal(requests[1].url.searchParams.get("offset"), "500");
+  const { pathname, searchParams } = requests[0].url;
+  assert.equal(pathname, "/rest/v1/contact_memo_contacts");
+  assert.equal(searchParams.get("select"), "contact_id,memo:contact_memos!inner(id)");
+  assert.equal(searchParams.get("memo.status"), "eq.ACTIVE");
+  assert.equal(searchParams.get("memo.follow_up_needed"), "eq.true");
+  assert.deepEqual(await followUpContactIds(mockClient([]).client), new Set());
+  await assert.rejects(followUpContactIds(mockClient({ message: "failed" }, 400).client), /flags/);
+});
 
 it("uses the local day for new notes and preserves the original event date when editing", () => {
   assert.equal(localDay(today), "2026-12-29");
